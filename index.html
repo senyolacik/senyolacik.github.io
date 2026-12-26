@@ -41,8 +41,10 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 #name div:focus-within { outline: 2px solid #c9b6e4; outline-offset: 3px; }
 #name input { flex: 1; min-width: 0; padding: 13px 14px; border: 0; outline: 0; border-radius: 0; background: none; color: #f1e6d3; font: inherit; font-size: 20px; }
 #name button { width: 52px; border: 0; border-radius: 0; background: #c9b6e4; color: #241c2e; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
-#love { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
-#love p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
+#love, #msg { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
+#love p, #msg p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
+#msg p { animation: msg 6.4s ease both; }
+@keyframes msg { 0%, 6%, 100% { opacity: 0; } 20%, 84% { opacity: 1; } }
 @keyframes love { 0%, 100% { opacity: 0; } 22%, 80% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #start span { animation: none; } }
 </style>
@@ -57,6 +59,7 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 <div><input id="who" type="text" maxlength="30" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus><button aria-label="Başla">→</button></div>
 </form>
 <section id="love" class="layer" hidden><p id="loveText"></p></section>
+<section id="msg" class="layer" hidden><p><span id="msgName"></span><br>deniz seni çağırıyor.</p></section>
 <section id="end" class="layer" hidden>
 <p id="motto">yakında...</p>
 <button id="again">Tekrar izle</button>
@@ -81,6 +84,17 @@ const last = (n.match(/[aeıioöuü]/g) || ["e"]).pop();
 const ek = INCE.test(n) || "eiöü".includes(last) ? "e" : "a";
 return name + "'" + (/[aeıioöuü]$/.test(n) ? "y" : "") + ek + " sevgilerle";
 }
+// Videodaki logonun başladığı saniye: o an ekran kararır, kişiye mesaj çıkar, ses sürer.
+// Video değişirse bu sayı da değişmeli.
+const MESAJ_ANI = 63.85;
+function watch() {
+if (video.ended || video.paused || intro) return;
+if ($("msg").hidden && video.currentTime >= MESAJ_ANI) {
+$("msgName").textContent = "hadi " + who + "!";
+$("msg").hidden = false;
+}
+requestAnimationFrame(watch);
+}
 let who = "", intro = false;
 function play() {
 start.hidden = true;
@@ -95,7 +109,7 @@ if (!video.error) { say(""); start.hidden = false; }
 function begin() {
 intro = true;
 say("");
-end.hidden = true;
+end.hidden = $("msg").hidden = true;
 $("loveText").textContent = sevgilerle(who);
 $("love").hidden = false;
 video.muted = true;
@@ -122,9 +136,9 @@ start.onclick = play;
 $("again").onclick = begin;
 video.onclick = () => video.paused ? play() : video.pause();
 video.onwaiting = () => { if (!intro) say("Yükleniyor..."); };
-video.onplaying = () => say("");
+video.onplaying = () => { say(""); if (!intro) watch(); };
 video.onpause = () => { if (!video.ended && !intro) say("Devam etmek için dokun"); };
-video.onended = () => { say(""); end.hidden = false; };
+video.onended = () => { say(""); $("msg").hidden = true; end.hidden = false; };
 // Video henüz yüklenmediyse "çok yakında" ekranı görünür.
 video.onerror = () => {
 start.hidden = $("name").hidden = $("love").hidden = true; say("");
