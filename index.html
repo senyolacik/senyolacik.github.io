@@ -43,15 +43,15 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 #name button { width: 52px; border: 0; border-radius: 0; background: #c9b6e4; color: #241c2e; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
 #love, #msg { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
 #love p, #msg p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
-#msg p { animation: msg 6.4s ease both; }
-@keyframes msg { 0%, 6%, 100% { opacity: 0; } 20%, 84% { opacity: 1; } }
+#msg p { animation: msg 8.2s ease both; }
+@keyframes msg { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
 @keyframes love { 0%, 100% { opacity: 0; } 22%, 80% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #start span { animation: none; } }
 </style>
 </head>
 <body>
 <main id="stage">
-<video id="video" src="video.mp4" poster="kapak.jpg" playsinline preload="metadata"></video>
+<video id="video" src="video.mp4?v=2" poster="kapak.jpg" playsinline preload="metadata"></video>
 <button id="start" class="layer" hidden><span>BAŞLAMAK İÇİN DOKUN</span></button>
 <div id="note" class="note" role="status" hidden></div>
 <form id="name" class="layer" autocomplete="off">
@@ -84,16 +84,19 @@ const last = (n.match(/[aeıioöuü]/g) || ["e"]).pop();
 const ek = INCE.test(n) || "eiöü".includes(last) ? "e" : "a";
 return name + "'" + (/[aeıioöuü]$/.test(n) ? "y" : "") + ek + " sevgilerle";
 }
-// Videodaki logonun başladığı saniye: o an ekran kararır, kişiye mesaj çıkar, ses sürer.
+// Videoda sahilin karardığı saniye: o an kişiye mesaj çıkar, ses sürer.
 // Video değişirse bu sayı da değişmeli.
-const MESAJ_ANI = 63.85;
+const MESAJ_ANI = 62.2;
 function watch() {
+check();
+if (!video.ended && !video.paused && !intro) requestAnimationFrame(watch);
+}
+function check() {
 if (video.ended || video.paused || intro) return;
 if ($("msg").hidden && video.currentTime >= MESAJ_ANI) {
 $("msgName").textContent = "hadi " + who + "!";
 $("msg").hidden = false;
 }
-requestAnimationFrame(watch);
 }
 let who = "", intro = false;
 function play() {
@@ -138,6 +141,7 @@ video.onclick = () => video.paused ? play() : video.pause();
 video.onwaiting = () => { if (!intro) say("Yükleniyor..."); };
 video.onplaying = () => { say(""); if (!intro) watch(); };
 video.onpause = () => { if (!video.ended && !intro) say("Devam etmek için dokun"); };
+video.ontimeupdate = check;
 video.onended = () => { say(""); $("msg").hidden = true; end.hidden = false; };
 // Video henüz yüklenmediyse "çok yakında" ekranı görünür.
 video.onerror = () => {
