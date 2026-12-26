@@ -35,14 +35,28 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 #end a img { width: 64px; height: auto; display: block; }
 #end button:active, #end a:active { transform: translate(1px, 1px); filter: brightness(.9); }
 #end :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#name { background: #000; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 26vh 24px 0; }
+#name label { font-size: 26px; font-weight: 700; letter-spacing: .04em; }
+#name div { display: flex; width: min(290px, 84vw); border: 2px solid; border-color: #7d6a99 #ece2fa #ece2fa #7d6a99; background: #17121d; }
+#name div:focus-within { outline: 2px solid #c9b6e4; outline-offset: 3px; }
+#name input { flex: 1; min-width: 0; padding: 13px 14px; border: 0; outline: 0; border-radius: 0; background: none; color: #f1e6d3; font: inherit; font-size: 20px; }
+#name button { width: 52px; border: 0; border-radius: 0; background: #c9b6e4; color: #241c2e; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
+#love { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
+#love p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
+@keyframes love { 0%, 100% { opacity: 0; } 22%, 80% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #start span { animation: none; } }
 </style>
 </head>
 <body>
 <main id="stage">
 <video id="video" src="video.mp4" poster="kapak.jpg" playsinline preload="metadata"></video>
-<button id="start" class="layer"><span>BAŞLAMAK İÇİN DOKUN</span></button>
+<button id="start" class="layer" hidden><span>BAŞLAMAK İÇİN DOKUN</span></button>
 <div id="note" class="note" role="status" hidden></div>
+<form id="name" class="layer" autocomplete="off">
+<label for="who">isminiz?</label>
+<div><input id="who" type="text" maxlength="30" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus><button aria-label="Başla">→</button></div>
+</form>
+<section id="love" class="layer" hidden><p id="loveText"></p></section>
 <section id="end" class="layer" hidden>
 <p id="motto">yakında...</p>
 <button id="again">Tekrar izle</button>
@@ -59,23 +73,61 @@ $("insta").href = "https://www.instagram.com/" + INSTAGRAM + "/";
 $("insta").hidden = false;
 }
 function say(text) { note.textContent = text; note.hidden = !text; }
+// İsme doğru eki getirir: Ahmet'e, Ayşe'ye, Oğuz'a, Kemal'e
+const INCE = /(kemal|cemal|celal|bilal|hilal|nihal|zuhal|zühal|meral|iclal|zülal|şevval|ikbal|hayal|resul|melahat|nebahat)$/;
+function sevgilerle(name) {
+const n = name.toLocaleLowerCase("tr").normalize("NFC").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u");
+const last = (n.match(/[aeıioöuü]/g) || ["e"]).pop();
+const ek = INCE.test(n) || "eiöü".includes(last) ? "e" : "a";
+return name + "'" + (/[aeıioöuü]$/.test(n) ? "y" : "") + ek + " sevgilerle";
+}
+let who = "", intro = false;
 function play() {
 start.hidden = true;
 end.hidden = true;
+video.muted = false;
 video.play().catch(() => {
 if (!video.error) { say(""); start.hidden = false; }
 });
 }
+// Önce siyah ekranda isim, sonra video. Telefonlar sesli videoya yalnızca dokunuş anında
+// izin verdiği için video o anda sessizce başlatılıp bekletilir.
+function begin() {
+intro = true;
+say("");
+end.hidden = true;
+$("loveText").textContent = sevgilerle(who);
+$("love").hidden = false;
+video.muted = true;
+video.currentTime = 0;
+video.play().then(() => { if (intro) video.pause(); }).catch(() => {});
+setTimeout(() => {
+if (video.error) return;
+intro = false;
+video.currentTime = 0;
+$("love").hidden = true;
+play();
+}, 3400);
+}
+$("name").onsubmit = e => {
+e.preventDefault();
+who = $("who").value.trim().replace(/\s+/g, " ");
+if (!who) { $("who").focus(); return; }
+$("who").blur();
+window.scrollTo(0, 0);
+$("name").hidden = true;
+begin();
+};
 start.onclick = play;
-$("again").onclick = () => { video.currentTime = 0; play(); };
+$("again").onclick = begin;
 video.onclick = () => video.paused ? play() : video.pause();
-video.onwaiting = () => say("Yükleniyor...");
+video.onwaiting = () => { if (!intro) say("Yükleniyor..."); };
 video.onplaying = () => say("");
-video.onpause = () => { if (!video.ended) say("Devam etmek için dokun"); };
+video.onpause = () => { if (!video.ended && !intro) say("Devam etmek için dokun"); };
 video.onended = () => { say(""); end.hidden = false; };
 // Video henüz yüklenmediyse "çok yakında" ekranı görünür.
 video.onerror = () => {
-start.hidden = true; say("");
+start.hidden = $("name").hidden = $("love").hidden = true; say("");
 $("motto").textContent = "Video çok yakında burada.";
 $("again").hidden = true;
 end.hidden = false;
