@@ -21,7 +21,7 @@ text-align: center; font-size: clamp(18px, 5.4vw, 26px); font-weight: 700; lette
 text-shadow: 2px 2px 0 #000, 0 0 12px rgba(0,0,0,.8);
 animation: blink 1.4s steps(1) infinite;
 }
-#start:focus-visible { outline: 3px solid #c9b6e4; outline-offset: -6px; }
+#start:focus-visible { outline: 3px solid #6db33f; outline-offset: -6px; }
 @keyframes blink { 0%, 65% { opacity: 1; } 66%, 100% { opacity: .15; } }
 .note { position: absolute; left: 0; right: 0; bottom: calc(13% + env(safe-area-inset-bottom)); text-align: center; font-size: 17px; font-weight: 700; text-shadow: 2px 2px 0 #000; pointer-events: none; }
 #end { background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 48px; padding: 24px; text-align: center; }
@@ -29,7 +29,7 @@ animation: blink 1.4s steps(1) infinite;
 #end button {
 width: min(250px, 80vw); padding: 13px 18px; font: inherit; font-size: 17px; font-weight: 700;
 text-decoration: none; cursor: pointer; border: 2px solid; border-radius: 0;
-color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2fa;
+color: #10200a; background: #6db33f; border-color: #b4e08c #3c7020 #3c7020 #b4e08c;
 }
 #end a { display: flex; align-items: center; gap: 9px; padding: 10px; color: #f1e6d3; font-size: 17px; letter-spacing: .02em; text-decoration: none; }
 #end a:active { opacity: .6; }
@@ -38,10 +38,10 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 #end :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #name { background: #000; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 26vh 24px 0; }
 #name label { font-size: 26px; font-weight: 700; letter-spacing: .04em; }
-#name div { display: flex; width: min(290px, 84vw); border: 2px solid; border-color: #7d6a99 #ece2fa #ece2fa #7d6a99; background: #17121d; }
-#name div:focus-within { outline: 2px solid #c9b6e4; outline-offset: 3px; }
+#name div { display: flex; width: min(290px, 84vw); border: 2px solid; border-color: #3c7020 #b4e08c #b4e08c #3c7020; background: #0f170b; }
+#name div:focus-within { outline: 2px solid #6db33f; outline-offset: 3px; }
 #name input { flex: 1; min-width: 0; padding: 13px 14px; border: 0; outline: 0; border-radius: 0; background: none; color: #f1e6d3; font: inherit; font-size: 20px; }
-#name button { width: 52px; border: 0; border-radius: 0; background: #c9b6e4; color: #241c2e; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
+#name button { width: 52px; border: 0; border-radius: 0; background: #6db33f; color: #10200a; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
 #love, #msg { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
 #love p, #msg p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
 #song span { position: absolute; left: 50%; top: 60.4%; transform: translateX(-50%); white-space: nowrap; padding: 1.1cqw 3.4cqw; background: rgba(15,18,24,.6); font-size: 5.6cqw; line-height: 1.25; font-weight: 700; letter-spacing: .02em; color: #fff; animation: song 4.5s ease both; }
