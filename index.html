@@ -81,7 +81,7 @@ const $ = id => document.getElementById(id);
 const video = $("video"), start = $("start"), end = $("end"), note = $("note");
 if (INSTAGRAM) {
 $("insta").href = "https://www.instagram.com/" + INSTAGRAM + "/";
-$("instaName").textContent = "@" + INSTAGRAM;
+$("instaName").textContent = INSTAGRAM;
 $("insta").hidden = false;
 }
 function say(text) { note.textContent = text; note.hidden = !text; }
