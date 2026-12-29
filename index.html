@@ -44,7 +44,9 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 #love, #msg { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
 #love p, #msg p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
 #song { position: absolute; left: 16px; right: 16px; top: calc(7% + env(safe-area-inset-top)); text-align: center; pointer-events: none; font-size: clamp(18px, 5.2vw, 26px); font-weight: 700; color: #f1e6d3; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 2px 2px 0 #000; animation: msg 4.5s ease both; }
-#sub { position: absolute; left: 16px; right: 16px; bottom: calc(6% + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; font-size: clamp(19px, 5.6vw, 28px); font-weight: 700; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 2px 2px 0 #000, 0 0 8px rgba(0,0,0,.7); }
+@font-face { font-family: Yazi; src: url(yazi.woff2) format("woff2"); font-display: block; }
+#sub { position: absolute; inset: 0; margin: auto; width: min(100vw, 56.25vh); width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; container-type: inline-size; pointer-events: none; }
+#sub span { position: absolute; left: 27.9%; top: 72.8%; white-space: nowrap; font: 700 5.35cqw/1 Yazi, sans-serif; color: #457469; -webkit-text-stroke: .16cqw #457469; mix-blend-mode: multiply; transform-origin: 0 0; }
 #msg p { animation: msg 8.2s ease both; }
 @keyframes msg { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
 @keyframes love { 0%, 100% { opacity: 0; } 22%, 80% { opacity: 1; } }
@@ -56,7 +58,7 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 <video id="video" src="video.mp4?v=2" poster="kapak.jpg" playsinline preload="metadata"></video>
 <button id="start" class="layer" hidden><span>BAŞLAMAK İÇİN DOKUN</span></button>
 <div id="song" hidden>♪ Karavan - OZBİ</div>
-<div id="sub" hidden>yola çıkmadan olmaz</div>
+<div id="sub" hidden><span id="subText">ÇIKMADAN OLMAZ</span></div>
 <div id="note" class="note" role="status" hidden></div>
 <form id="name" class="layer" autocomplete="off">
 <label for="who">isminiz?</label>
@@ -91,8 +93,16 @@ return name + "'" + (/[aeıioöuü]$/.test(n) ? "y" : "") + ek + " sevgilerle";
 // Videoda sahilin karardığı saniye: o an kişiye mesaj çıkar, ses sürer.
 // Video değişirse bu sayı da değişmeli.
 const MESAJ_ANI = 62.2;
-// Şarkı sözünün altyazısı: başladığı ve bittiği saniye.
+// Çantadaki YOLA'nın altına gelen söz: başladığı ve bittiği saniye.
 const ALTYAZI = [55, 57];
+// Çanta hafifçe sallandığı için yazı onu izler: [saniye, sağa, aşağı] (videonun binde biri).
+const IZ = [[55, 0, 0], [55.4, -2.8, -2.8], [55.67, 0, -4.6], [55.93, 5.6, -3.7], [56.6, 5.6, -3.7], [57, .9, -5.6]];
+function follow(t) {
+let i = 1;
+while (i < IZ.length - 1 && t > IZ[i][0]) i++;
+const a = IZ[i - 1], b = IZ[i], k = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
+$("subText").style.transform = `translate(${(a[1] + (b[1] - a[1]) * k) / 10}cqw, ${(a[2] + (b[2] - a[2]) * k) / 10}cqw) rotate(4.5deg)`;
+}
 // Radyoda şarkının girdiği an: şarkı adı görünür.
 const SARKI = [40, 44.5];
 function watch() {
@@ -102,6 +112,7 @@ if (!video.ended && !video.paused && !intro) requestAnimationFrame(watch);
 function check() {
 const t = video.currentTime;
 $("sub").hidden = intro || t < ALTYAZI[0] || t >= ALTYAZI[1];
+if (!$("sub").hidden) follow(t);
 $("song").hidden = intro || t < SARKI[0] || t >= SARKI[1];
 if (video.ended || video.paused || intro) return;
 if ($("msg").hidden && video.currentTime >= MESAJ_ANI) {
