@@ -43,9 +43,10 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 #name button { width: 52px; border: 0; border-radius: 0; background: #c9b6e4; color: #241c2e; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
 #love, #msg { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
 #love p, #msg p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
-#song { position: absolute; left: 16px; right: 16px; top: calc(7% + env(safe-area-inset-top)); text-align: center; pointer-events: none; font-size: clamp(18px, 5.2vw, 26px); font-weight: 700; color: #f1e6d3; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 2px 2px 0 #000; animation: msg 4.5s ease both; }
+#song span { position: absolute; left: 50%; top: 60.4%; transform: translateX(-50%); white-space: nowrap; padding: 1.1cqw 3.4cqw; background: rgba(15,18,24,.6); font-size: 5.6cqw; line-height: 1.25; font-weight: 700; letter-spacing: .02em; color: #fff; animation: song 4.5s ease both; }
+@keyframes song { 0%, 100% { opacity: 0; } 22%, 78% { opacity: .82; } }
 @font-face { font-family: Yazi; src: url(yazi.woff2) format("woff2"); font-display: block; }
-#sub { position: absolute; inset: 0; margin: auto; width: min(100vw, 56.25vh); width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; container-type: inline-size; pointer-events: none; }
+#sub, #song { position: absolute; inset: 0; margin: auto; width: min(100vw, 56.25vh); width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; container-type: inline-size; pointer-events: none; }
 #sub span { position: absolute; left: 11%; top: 72.2%; white-space: nowrap; font: 700 12cqw/1 Yazi, sans-serif; color: #2f5a50; -webkit-text-stroke: 1.5cqw #f6ecd9; paint-order: stroke fill; stroke-linejoin: round; transform-origin: 0 0; }
 #msg p { animation: msg 8.2s ease both; }
 @keyframes msg { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
@@ -57,7 +58,7 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 <main id="stage">
 <video id="video" src="video.mp4?v=2" poster="kapak.jpg" playsinline preload="metadata"></video>
 <button id="start" class="layer" hidden><span>BAŞLAMAK İÇİN DOKUN</span></button>
-<div id="song" hidden>♪ Karavan - OZBİ</div>
+<div id="song" hidden><span>♪ Karavan - OZBİ</span></div>
 <div id="sub" hidden><span id="subText">ÇIKMADAN OLMAZ</span></div>
 <div id="note" class="note" role="status" hidden></div>
 <form id="name" class="layer" autocomplete="off">
