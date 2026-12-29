@@ -43,6 +43,7 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 #name button { width: 52px; border: 0; border-radius: 0; background: #c9b6e4; color: #241c2e; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
 #love, #msg { background: #000; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; }
 #love p, #msg p { max-width: 100%; font-size: clamp(24px, 7.4vw, 38px); font-weight: 700; letter-spacing: .03em; line-height: 1.35; overflow-wrap: anywhere; animation: love 3.4s ease both; }
+#sub { position: absolute; left: 16px; right: 16px; bottom: calc(6% + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; font-size: clamp(19px, 5.6vw, 28px); font-weight: 700; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 2px 2px 0 #000, 0 0 8px rgba(0,0,0,.7); }
 #msg p { animation: msg 8.2s ease both; }
 @keyframes msg { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
 @keyframes love { 0%, 100% { opacity: 0; } 22%, 80% { opacity: 1; } }
@@ -53,6 +54,7 @@ color: #241c2e; background: #c9b6e4; border-color: #ece2fa #7d6a99 #7d6a99 #ece2
 <main id="stage">
 <video id="video" src="video.mp4?v=2" poster="kapak.jpg" playsinline preload="metadata"></video>
 <button id="start" class="layer" hidden><span>BAŞLAMAK İÇİN DOKUN</span></button>
+<div id="sub" hidden>yola çıkmadan olmaz</div>
 <div id="note" class="note" role="status" hidden></div>
 <form id="name" class="layer" autocomplete="off">
 <label for="who">isminiz?</label>
@@ -87,11 +89,15 @@ return name + "'" + (/[aeıioöuü]$/.test(n) ? "y" : "") + ek + " sevgilerle";
 // Videoda sahilin karardığı saniye: o an kişiye mesaj çıkar, ses sürer.
 // Video değişirse bu sayı da değişmeli.
 const MESAJ_ANI = 62.2;
+// Şarkı sözünün altyazısı: başladığı ve bittiği saniye.
+const ALTYAZI = [55, 57];
 function watch() {
 check();
 if (!video.ended && !video.paused && !intro) requestAnimationFrame(watch);
 }
 function check() {
+const t = video.currentTime;
+$("sub").hidden = intro || t < ALTYAZI[0] || t >= ALTYAZI[1];
 if (video.ended || video.paused || intro) return;
 if ($("msg").hidden && video.currentTime >= MESAJ_ANI) {
 $("msgName").textContent = "hadi " + who + "!";
